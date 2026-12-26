@@ -1,34 +1,47 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import * as THREE from 'three';
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {Body,Plastic,Slots,Decal,flat,Shadow} from './Parts.jsx';
+import {wordmark} from './Cabinet.jsx';
 import {paintPhoneScreen,PHONE_SCREEN_WIDTH,PHONE_SCREEN_HEIGHT} from '../lib/phonePainter.js';
 import {initialPhoneFocus,updatePhoneFocus} from '../lib/phoneNavigation.js';
 import {playKeyboard} from '../lib/retroAudio.js';
 
 const LCD_Z=-.43;
-function Shell({size,position,radius=.04,color,children,...events}){
-  const geometry=useMemo(()=>new RoundedBoxGeometry(...size,4,radius),[...size,radius]);
-  useEffect(()=>()=>geometry.dispose(),[geometry]);
-  return <mesh geometry={geometry} position={position} castShadow receiveShadow {...events}>
-    <meshStandardMaterial color={color} roughness={.79} metalness={.025}/>
-    {children}
-  </mesh>;
+const lower=[
+  [-.09,1.31,2.65,.23],[-.078,1.397,2.746,.23],[-.037,1.48,2.828,.214],
+  [.003,1.502,2.858,.211]
+];
+const band=[[.002,1.495,2.85,.21],[.016,1.495,2.85,.21]];
+const padHorizontal=[[.111,.877,.248,.085],[.118,.872,.243,.085]];
+const padVertical=[[.111,.28,.768,.083],[.117,.277,.764,.083]];
+const upper=[
+  [.014,1.504,2.86,.211],[.043,1.50,2.85,.21],[.086,1.46,2.817,.199],
+  [.104,1.415,2.785,.18],[.111,1.365,2.74,.17]
+];
+const rim=[
+  [.11,1.357,1.554,.086],[.129,1.346,1.541,.078],[.139,1.313,1.511,.062],
+  [.139,1.238,1.461,.047],[.126,1.20,1.422,.038]
+];
+function keyLabels(ctx,w,h){
+  ctx.fillStyle='#cee1d4';ctx.font='bold 20px monospace';ctx.textAlign='center';
+  ctx.fillText('BACK',w*.098,h*.73);
+  ctx.fillText('MENU',w*.902,h*.73);
 }
 const controls=[
-  {id:'up',x:0,z:.48},
-  {id:'down',x:0,z:.98},
-  {id:'left',x:-.29,z:.73},
-  {id:'right',x:.29,z:.73},
-  {id:'ok',x:0,z:.73},
-  {id:'back',x:-.48,z:1.22},
-  {id:'menu',x:.48,z:1.22}
+  {id:'up',x:0,z:.49},
+  {id:'down',x:0,z:1.01},
+  {id:'left',x:-.29,z:.75},
+  {id:'right',x:.29,z:.75},
+  {id:'ok',x:0,z:.75},
+  {id:'back',x:-.48,z:1.17},
+  {id:'menu',x:.48,z:1.17}
 ];
 // Render hardware symbols with explicit vector paths, never with Unicode
 // glyphs that iOS/Android can substitute with colored emoji.
 function drawKeySymbol(ctx,id){
   ctx.save();
   ctx.translate(64,64);
-  ctx.fillStyle=id==='ok'?'#edf8d9':'#324b3b';
+  ctx.fillStyle=id==='ok'?'#fff5dc':'#213f3b';
   ctx.strokeStyle='#324b3b';
   ctx.lineJoin='round';ctx.lineCap='round';
   if(['up','down','left','right'].includes(id)){
@@ -63,23 +76,31 @@ function PhoneKey({item,active,onActivate,onRelease}){
     drawKeySymbol(ctx,item.id);
     return c;
   },[item.id]);
-  const texture=useMemo(()=>new THREE.CanvasTexture(labelCanvas),[labelCanvas]);
+  const texture=useMemo(()=>{
+    const map=new THREE.CanvasTexture(labelCanvas);
+    map.colorSpace=THREE.SRGBColorSpace;
+    return map;
+  },[labelCanvas]);
   useEffect(()=>()=>texture.dispose(),[texture]);
-  const color=item.id==='ok'?'#3f775e':item.id==='menu'?'#b4b68e':item.id==='back'?'#d7bc93':'#e6e1cd';
-  const size=item.id==='ok'?[.245,.068,.245]:['back','menu'].includes(item.id)?[.235,.06,.15]:[.258,.06,.226];
-  return <group position={[item.x,0,item.z]}>
-    <Shell size={size} position={[0,active?.103:.137,0]} radius={.035}
-      color={color}
-      onPointerDown={e=>{e.stopPropagation();onActivate(item.id);}}
-      onPointerUp={e=>{e.stopPropagation();onRelease(item.id);}}
-      onPointerOut={()=>onRelease(item.id)}
-      onClick={e=>e.stopPropagation()}/>
-    <mesh position={[0,active?.139:.174,0]} rotation={[-Math.PI/2,0,0]}
-      onPointerDown={e=>{e.stopPropagation();onActivate(item.id);}}
-      onPointerUp={e=>{e.stopPropagation();onRelease(item.id);}}
-      onPointerOut={()=>onRelease(item.id)}>
-      <planeGeometry args={[size[0]*.76,size[2]*.72]}/>
-      <meshBasicMaterial map={texture} transparent depthWrite={false}/>
+  const aux=['back','menu'].includes(item.id);
+  const ok=item.id==='ok';
+  const w=aux?.269:.25, h=aux?.171:.219;
+  const sections=useMemo(()=>[
+    [-.036,w,h,.064],[.009,w,h,.065],[.026,w-.016,h-.014,.061],
+    [.031,w-.036,h-.032,.058]
+  ],[w,h]);
+  return <group position={[item.x,active?.124:.147,item.z]}
+    onPointerDown={e=>{e.stopPropagation();onActivate(item.id);}}
+    onPointerUp={e=>{e.stopPropagation();onRelease(item.id);}}
+    onPointerOut={()=>onRelease(item.id)}
+    onClick={e=>e.stopPropagation()}>
+    <Body sections={sections} rotation={flat} color={ok?'#ec602c':aux?'#94c2b5':'#f1e7ce'}/>
+    <mesh position={[0,.032,0]} rotation={flat}>
+      <planeGeometry args={[.188,aux?.138:.177]}/>
+      <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false}/>
+    </mesh>
+    <mesh visible={false}>
+      <boxGeometry args={[aux?.32:.284,.082,aux?.277:.256]}/>
     </mesh>
   </group>;
 }
@@ -140,23 +161,28 @@ export default function MobilePhone({isMobile=false,page='home',selectedProject=
     position={isMobile?[-3.22,-1.575,.45]:[-2.92,-1.623,0]}
     rotation={[0,isMobile?.055:-.07,0]}
     scale={isMobile?[.90,1,1]:[.46,.46,.46]}>
-    {/* All LCD bezel layers share x=0,z=-.43, keeping the glass centered. */}
-    <Shell size={[1.49,.18,2.80]} radius={.105} position={[0,0,0]} color="#aead99"/>
-    <Shell size={[1.41,.035,2.69]} radius={.083} position={[0,.092,0]} color="#d8d4ba"/>
-    <Shell size={[1.305,.041,1.53]} position={[0,.112,LCD_Z]} radius={.058} color="#39493f"/>
-    <Shell size={[1.248,.014,1.465]} position={[0,.138,LCD_Z]} radius={.031} color="#879e83"/>
-    <mesh position={[0,.147,LCD_Z]} rotation={[-Math.PI/2,0,0]}>
-      <planeGeometry args={[1.202,1.426]}/>
+    <Shadow size={[2.45,4.7]} position={[0,-.083,0]}/>
+    <Body sections={lower} rotation={flat} color="#253335"/>
+    <Body sections={band} rotation={flat} color="#dcaa63"/>
+    <Body sections={upper} rotation={flat} color="#305853" roughness={.395}/>
+    <Body sections={rim} open rotation={flat} position={[0,0,LCD_Z]} color="#152522"/>
+    <mesh position={[0,.124,LCD_Z]} rotation={flat}>
+      <planeGeometry args={[1.212,1.431]}/>
       <meshBasicMaterial map={texture} color="#bdd1b7" toneMapped={false} side={THREE.DoubleSide}/>
     </mesh>
-    <Shell size={[.46,.014,.042]} position={[0,.127,-1.275]}
-      radius={.010} color="#656e5d"/>
-    <Shell size={[.16,.013,.035]} position={[.49,.123,-1.265]}
-      radius={.008} color="#8eb696"/>
+    <Decal size={[.312,.051]} position={[-.447,.113,-1.288]} draw={wordmark} rotation={flat}/>
+    <Slots count={15} size={[.014,.005,.051]} spacing={.029} position={[0,.112,-1.29]} color="#122623"/>
+    <mesh position={[.49,.115,-1.289]}>
+      <cylinderGeometry args={[.019,.025,.01,16]}/><meshBasicMaterial color="#b4fa7b" toneMapped={false}/>
+    </mesh>
+    <Plastic size={[.056,.063,.323]} position={[-.752,0,-.58]} color="#a6b0a5"/>
+    <Plastic size={[.056,.063,.168]} position={[.752,0,-.734]} color="#d8783c"/>
+    <Body sections={padHorizontal} rotation={flat} position={[0,0,.75]} color="#122a28"/>
+    <Body sections={padVertical} rotation={flat} position={[0,0,.75]} color="#122a28"/>
+    <Decal size={[1.194,.076]} position={[0,.113,1.314]} draw={keyLabels} rotation={flat}/>
+    <Slots count={7} spacing={.032} size={[.016,.005,.035]} position={[0,.112,1.272]} color="#122623"/>
     {controls.map(item=><PhoneKey key={item.id} item={item}
       active={isMobile&&activeKey===item.id}
       onActivate={hit} onRelease={release}/>)}
-    <Shell size={[.36,.017,.022]} position={[0,.12,1.355]}
-      radius={.009} color="#757768"/>
   </group>;
 }

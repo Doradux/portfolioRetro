@@ -119,3 +119,16 @@ assert(sceneSource.includes('MOUSE_INWARD_YAW,cableDynamics,dt'));
 assert(sceneSource.includes('makeMouseCableDynamics()'));
 assert(sceneSource.includes('const CABLE_SEGMENTS=40;'));
 console.log('PASS: mouse points inward; matching body, contact shadow and cord origin');
+
+import {mould} from '../src/lib/moulding.js';
+import {Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three';
+assert.equal(new Set(KEY_LAYOUT.map(k=>k.code)).size,KEY_LAYOUT.length);
+assert(key('NumpadAdd').scale[2]>1.8&&key('NumpadEnter').scale[2]>1.8);
+const border=new Mesh(mould([[0,4,3,.18],[.1,3.8,2.8,.15],[.06,3.5,2.5,.1]],7,true),new MeshBasicMaterial());
+const hit=x=>new Raycaster(new Vector3(x,0,1),new Vector3(0,0,-1)).intersectObject(border);
+assert.equal(hit(0).length,0,'bezel covers the screen');
+assert(hit(1.81).length>0,'missing inner return');
+assert(hit(1.97).length>0,'missing outer lip');
+border.geometry.dispose();
+border.material.dispose();
+console.log('PASS: unique keycaps and unobstructed moulded display aperture');

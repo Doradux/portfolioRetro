@@ -15,9 +15,27 @@ function rawUvForVisiblePixel(x,y,time,effects=true) {
   }
   return raw;
 }
-const next={x:448,y:799,w:116,h:37,action:'project-page',id:1};
-const previous={x:316,y:799,w:116,h:37,action:'project-page',id:-1};
-const back={x:313,y:306,w:375,h:44,action:'projects',id:'back'};
+import {drawScreen} from '../src/lib/screenPainter.js';
+import {projects,navItems} from '../src/lib/content.js';
+
+// Exercise the real painted regions even when there is no browser in CI.
+const ctx=new Proxy({
+  createLinearGradient:()=>({addColorStop(){}}),
+  measureText:t=>({width:t.length*13})
+},{get:(target,key)=>target[key]??(()=>{})});
+const canvas={getContext:()=>ctx};
+const directory=drawScreen(canvas,'projects',null,-1,1);
+const next=directory.find(r=>r.action==='project-page'&&r.id===1);
+const previous=directory.find(r=>r.action==='project-page'&&r.id===-1);
+const back=drawScreen(canvas,'projects',projects[0].id,-1).find(r=>r.id==='back');
+for(const {id} of navItems){
+  const regions=drawScreen(canvas,id,null,-1);
+  assert.deepEqual(regions.slice(0,5).map(r=>r.action),navItems.map(n=>n.id));
+  regions.forEach((r,i)=>{
+    const uv=rawUvForVisiblePixel(r.x+r.w/2,r.y+r.h/2,3);
+    assert.equal(screenRegionAtUv(regions,uv,1200,900,true,3),i,'unreachable '+r.action);
+  });
+}
 for(const time of [0,3,10,45,100]){
   for(const rect of [next,previous,back]){
     // The visible top, center and bottom of the button are all clickable.

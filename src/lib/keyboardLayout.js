@@ -19,12 +19,15 @@ export const NUMPAD_ROWS=[
 ];
 export const KEY_LAYOUT = [
   ...KEY_ROWS.flatMap((row,r)=>row.flatMap((code,c)=>code?[{
-    code,x:-1.58+c*.194,z:-.44+r*.176,scale:[.94,1,.91]
+    code,x:-1.58+c*.194,z:-.44+r*.176,scale:[1,1,.96]
   }]:[])),
-  ...NUMPAD_ROWS.flatMap((row,r)=>row.flatMap((code,c)=>code?[{
-    code,
-    x:1.49+c*.172+(r===4&&c===0?.086:0),
-    z:-.40+r*.177,
-    scale:[r===4&&c===0?1.98:.88,1,.91]
-  }]:[]))
+  ...NUMPAD_ROWS.flatMap((row,r)=>row.flatMap((code,c)=>{
+    if(!code||NUMPAD_ROWS[r-1]?.[c]===code)return [];
+    const wide=code==='Numpad0', tall=NUMPAD_ROWS[r+1]?.[c]===code;
+    return [{
+      code,x:1.49+c*.172+(wide?.086:0),
+      z:-.36+r*.177+(tall?.0885:0),
+      scale:[wide?1.91:.91,1,tall?2.03:.96]
+    }];
+  }))
 ];

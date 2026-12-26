@@ -1,6 +1,6 @@
 # Marcos Dorado — Interactive 3D CRT Portfolio
 
-A fully immersive retro 3D room. **The computer is the entire interface**: all visible pages, project cards, and navigation live inside its curved CRT screen.
+A fully immersive retro 3D room. **The computer is the entire interface**: all visible pages, project folders, and navigation live inside its curved CRT screen.
 
 ## Run locally
 
@@ -23,8 +23,8 @@ The static production bundle is generated in `dist/`. Deploy it to a static host
 
 ## 3D environment
 
-- Procedural desktop PC, CRT monitor, molded rounded bezel, keyboard with fitted numpad, mouse, desk, corner plant and bookshelf.
-- Window with angled blinds, light shafts and floating dust particles.
+- Procedural desktop PC, CRT monitor, molded rounded bezel, keyboard with fitted numpad, mouse, desk, split-leaf plant and bookshelf.
+- Cool light through angled blinds, a warm articulated task lamp and light from the CRT.
 - The **computer stays fixed**. The camera rotates from a fixed central viewpoint, looking outward within a restrained cone as the pointer moves.
 - Scroll to zoom; pinch to zoom on touch devices.
 - Physical mouse tracks the on-screen pointer within a fixed, desk-safe X/Z rectangle; it remains visible while the real OS cursor is never hidden or captured. Left/right clicking subtly depresses and tilts it, and its contact shadow follows.
@@ -73,9 +73,9 @@ React 19, Vite 7, Three.js, React Three Fiber, Drei and GLSL shaders.
 - DORADos branding and /home/dorado/whoami explorer path
 - No keyboard F shortcut to change CRT render effects; use the monitor control button instead
 - Lowered the physical spacebar to match the height of its surrounding keys
-- Warm window sunshine is directed over the desk and casts dynamic shadows from the monitor, mouse and keyboard
+- The desk receives moving shadows from the monitor, mouse and keyboard
 - Zooming raises the camera and focal point together, preserving the top edge of the CRT
-- The wired, rectangular mouse stays constrained to the desk and depresses the left/right buttons separately
+- The wired mouse stays constrained to the desk and depresses the left/right buttons separately
 - Native right-click context menus are prevented inside the immersive scene
 
 
@@ -168,11 +168,10 @@ areas coincident across pages without enlarging invisible hitboxes.
 
 ### Mouse cable routing
 
-The retro mouse cord follows a smooth Catmull–Rom path alongside the right
-edge of the computer and turns behind its rear panel. The socket stays
-physically attached to the mouse, while the nearest two cable bends follow
-with separate, frame-rate-independent, damped spring motion. Rapid mouse
-movements therefore bend the cable and the loose loop settles naturally
-instead of moving like a rigid rod. The outer route is constrained to avoid
-the computer. Automated tests cover 81 stationary pointer positions and
-dynamic direction changes at 30, 60 and 120 FPS.
+The cable has 22 links. The first leaves the socket along the mouse axis.
+The remaining links move with Verlet integration, bending resistance and
+surface drag. The rear plug is fixed. Contact constraints keep the cable
+above the desktop, clear of the cabinet and away from the lamp base.
+The initial spline is used only when the component mounts. A single tube
+mesh follows the simulated points. Tests exercise 81 static placements,
+abrupt reversals and motion at 30, 60 and 120 FPS.
