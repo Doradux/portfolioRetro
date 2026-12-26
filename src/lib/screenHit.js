@@ -1,3 +1,7 @@
+export const REFRESH_SPEED = 0.061;
+export const REFRESH_RADIUS = 0.055;
+export const REFRESH_SHIFT = 0.003;
+
 // The CRT ShaderMaterial samples the canvas from warped UVs, not the raw
 // plane UV returned by the Three.js raycaster. Hit-test in the *same sampled*
 // coordinates as the user sees; the mismatch is largest near the bottom edge
@@ -9,14 +13,15 @@ export function crtSampleUv(uv, effects = true, time = 0) {
   const cy = uv.y * 2 - 1;
   const d = (cx * cx + cy * cy) * .029;
   const y = uv.y + cy * d;
-  const roll = ((time * .061) % 1 + 1) % 1;
-  const seamDist = Math.abs((((y-roll+.5)%1+1)%1)-.5);
-  const band = Math.exp(-Math.pow(seamDist * 24,2));
-  const x = uv.x + cx * d +
-    .0014 * Math.sin(y * 21.5 - time * 1.37) +
-    .0008 * Math.sin(y * 59 + time * .65) +
-    .0030 * band;
-  return {x,y};
+  const x = uv.x + cx * d;
+  if (time < 0) return {x,y}; // Reduced motion keeps the curved glass.
+  const phase = time * REFRESH_SPEED;
+  const distance = Math.abs(y - phase - Math.round(y - phase));
+  if (distance >= REFRESH_RADIUS) return {x,y};
+  // Match 1 - smoothstep in the shader. Outside the band the shift is exactly zero.
+  const t = distance / REFRESH_RADIUS;
+  const band = 1 - t * t * (3 - 2 * t);
+  return {x:x + REFRESH_SHIFT * band,y};
 }
 
 export function screenRegionAtUv(regions, uv, width, height, effects=false, time=0) {

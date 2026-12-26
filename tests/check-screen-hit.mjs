@@ -1,5 +1,21 @@
 import assert from 'node:assert/strict';
-import {crtSampleUv,screenRegionAtUv} from '../src/lib/screenHit.js';
+import {crtSampleUv,screenRegionAtUv,REFRESH_SPEED,REFRESH_RADIUS,REFRESH_SHIFT} from '../src/lib/screenHit.js';
+
+// At rest the same pixel must stay put until the refresh band reaches its row.
+for (const uv of [{x:.5,y:.5},{x:.21,y:.03},{x:.88,y:.97}]) {
+  const rest=crtSampleUv(uv,true,-1);
+  for (const offset of [-.4,-.08,.08,.4]) {
+    const time=(1+rest.y+offset)/REFRESH_SPEED;
+    assert.deepEqual(crtSampleUv(uv,true,time),rest);
+  }
+  for (const [offset,weight] of [[0,1],[REFRESH_RADIUS/2,.5],[-REFRESH_RADIUS/2,.5]]) {
+    const time=(1+rest.y+offset)/REFRESH_SPEED;
+    const sample=crtSampleUv(uv,true,time);
+    assert.equal(sample.y,rest.y);
+    assert(Math.abs(sample.x-rest.x-REFRESH_SHIFT*weight)<1e-10);
+  }
+}
+console.log("PASS: CRT picture is stationary outside the refresh band");
 
 // Invert the shader UV sample to find precisely where any canvas pixel
 // actually appears on the curved monitor's physical glass.

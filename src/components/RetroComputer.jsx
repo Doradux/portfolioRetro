@@ -8,7 +8,7 @@ import MouseShell from './MouseShell.jsx';
 import {Plastic,Shadow} from './Parts.jsx';
 import * as THREE from 'three';
 import { drawScreen, SW, SH } from '../lib/screenPainter.js';
-import { screenRegionAtUv } from '../lib/screenHit.js';
+import { REFRESH_SPEED, REFRESH_RADIUS, REFRESH_SHIFT, screenRegionAtUv } from '../lib/screenHit.js';
 import { KEY_LAYOUT } from '../lib/keyboardLayout.js';
 import { preloadSounds, playKeyboard, playMouseDown, playMouseUp } from '../lib/retroAudio.js';
 import { createMouseButtonTracker } from '../lib/mouseButtonTracker.js';
@@ -16,7 +16,38 @@ import {makeCableSurface} from '../lib/cableSurface.js';
 import {makeMouseCableCurve,makeMouseCableDynamics,updateMouseCableCurve} from '../lib/mouseCable.js';
 
 const vertexShader = "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}";
-const fragmentShader = "\nuniform sampler2D uMap;\nuniform float uTime;\nuniform float uEffects;\nvarying vec2 vUv;\nfloat rnd(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}\nvoid main(){\n vec2 c=vUv*2.0-1.0;\n vec2 uv=vUv+c*dot(c,c)*.029*uEffects;\n float roll=fract(uTime*.061);\n float seamDist=abs(fract(uv.y-roll+.5)-.5);\n float band=exp(-pow(seamDist*24.,2.));\n uv.x+=(.0014*sin(uv.y*21.5-uTime*1.37)+.0008*sin(uv.y*59.+uTime*.65)+.0030*band)*uEffects;\n float rgb=.00145*uEffects;\n vec3 color=vec3(texture2D(uMap,uv+vec2(rgb,0.)).r,texture2D(uMap,uv).g,texture2D(uMap,uv-vec2(rgb,0.)).b);\n float scan=1.-.065*(.5+.5*cos(uv.y*900.*3.14159));\n color*=mix(1.,scan*(.97+.03*sin(uv.x*1200.*3.14159)),uEffects);\n color+=(rnd(floor(uv*vec2(1200.,900.))+floor(uTime*24.))-.5)*.006*uEffects;\n color+=vec3(.011,.024,.016)*band*uEffects;\n color*=1.-.26*pow(clamp(length(c)/1.42,0.,1.),1.7);\n float refl=pow(max(0.,1.-length((vUv-vec2(.12,.94))*vec2(.75,1.3))),7.);\n color+=vec3(.035,.055,.055)*refl;\n vec2 edge=abs(uv-.5)-vec2(.476,.468);\n float mask=1.-smoothstep(.028,.033,length(max(edge*vec2(1.333,1.),0.)));\n color=mix(vec3(.002,.004,.004),color,mask);\n float gleam=1.-smoothstep(.0,.13,abs(vUv.x+.19*vUv.y-.26));\n color+=vec3(.014,.019,.016)*gleam*pow(vUv.y,3.);\n gl_FragColor=vec4(color,1.0);\n #include <tonemapping_fragment>\n #include <colorspace_fragment>\n}\n";
+const fragmentShader = `
+uniform sampler2D uMap;
+uniform float uTime;
+uniform float uEffects;
+varying vec2 vUv;
+float rnd(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+ vec2 c=vUv*2.0-1.0;
+ vec2 uv=vUv+c*dot(c,c)*.029*uEffects;
+ float roll=fract(uTime * ${REFRESH_SPEED});
+ float seamDist=abs(fract(uv.y-roll+.5)-.5);
+ float band=uTime<0. ? 0. : 1.-smoothstep(0.,${REFRESH_RADIUS},seamDist);
+ vec2 sampleUv=uv+vec2(${REFRESH_SHIFT}*band*uEffects,0.);
+ float rgb=.00145*uEffects;
+ vec3 color=vec3(texture2D(uMap,sampleUv+vec2(rgb,0.)).r,texture2D(uMap,sampleUv).g,texture2D(uMap,sampleUv-vec2(rgb,0.)).b);
+ float scan=1.-.065*(.5+.5*cos(uv.y*900.*3.14159));
+ color*=mix(1.,scan*(.97+.03*sin(uv.x*1200.*3.14159)),uEffects);
+ color+=(rnd(floor(uv*vec2(1200.,900.)))-.5)*.006*uEffects;
+ color+=vec3(.011,.024,.016)*band*uEffects;
+ color*=1.-.26*pow(clamp(length(c)/1.42,0.,1.),1.7);
+ float refl=pow(max(0.,1.-length((vUv-vec2(.12,.94))*vec2(.75,1.3))),7.);
+ color+=vec3(.035,.055,.055)*refl;
+ vec2 edge=abs(uv-.5)-vec2(.476,.468);
+ float mask=1.-smoothstep(.028,.033,length(max(edge*vec2(1.333,1.),0.)));
+ color=mix(vec3(.002,.004,.004),color,mask);
+ float gleam=1.-smoothstep(.0,.13,abs(vUv.x+.19*vUv.y-.26));
+ color+=vec3(.014,.019,.016)*gleam*pow(vUv.y,3.);
+ gl_FragColor=vec4(color,1.0);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}
+`;
 // Periodic distance wraps the rolling interference band across the top/bottom
 // UV seam: it fades out of one edge and enters smoothly at the other.
 function Keyboard(){
@@ -190,7 +221,7 @@ function MouseAndShadow(){
     </group>
   </group>;
 }
-function Monitor({page,selectedProject,onNavigate,onProject,projectPage,projectFilter,onProjectPage,onProjectFilter,effects,onEffectsToggle}){
+function Monitor({reducedMotion,page,selectedProject,onNavigate,onProject,projectPage,projectFilter,onProjectPage,onProjectFilter,effects,onEffectsToggle}){
   const canvas=useMemo(()=>{const c=document.createElement('canvas');c.width=SW;c.height=SH;return c;},[]);
   const texture=useMemo(()=>{const t=new THREE.CanvasTexture(canvas);t.anisotropy=8;t.colorSpace=THREE.SRGBColorSpace;return t;},[canvas]);
   const regions=useRef([]), hovered=useRef(-1);
@@ -225,7 +256,7 @@ function Monitor({page,selectedProject,onNavigate,onProject,projectPage,projectF
     return ()=>{active=false;};
   },[page,selectedProject,projectPage,projectFilter,canvas,texture,effects]);
   useEffect(()=>()=>{shader.dispose();texture.dispose();screenGeo.dispose();document.body.style.cursor='auto';},[shader,texture,screenGeo]);
-  useFrame(({clock})=>{shader.uniforms.uTime.value=clock.elapsedTime;shader.uniforms.uEffects.value=effects?1:0;});
+  useFrame(({clock})=>{shader.uniforms.uTime.value=reducedMotion?-1:clock.elapsedTime;shader.uniforms.uEffects.value=effects?1:0;});
   function move(e){
     e.stopPropagation();
     pointerUv.current=e.uv?{x:e.uv.x,y:e.uv.y}:null;
@@ -284,7 +315,7 @@ function CameraMotion({zoom=0,reducedMotion=false,isMobile=false}){
   const smoothLook=useMemo(()=>new THREE.Vector3(),[]);
   const currentFov=useRef(null);
 
-  useFrame(({clock},delta)=>{
+  useFrame((_,delta)=>{
     const fov=isMobile?68:37;
     if(currentFov.current!==fov){
       camera.fov=fov;
@@ -314,9 +345,8 @@ function CameraMotion({zoom=0,reducedMotion=false,isMobile=false}){
     // Fade parallax as the glass fills the viewport. Keep zoom itself in sync
     // with the dolly so that a row cannot slide away from a click after zooming.
     const motion=reducedMotion?0:1-zoom;
-    const t=clock.elapsedTime;
-    const yaw=motion*(pointer.x*.024+Math.sin(t*.22)*.00065);
-    const pitch=motion*(pointer.y*.009+Math.cos(t*.18)*.00048);
+    const yaw=motion*pointer.x*.024;
+    const pitch=motion*pointer.y*.009;
     target.set(yaw*z,pitch*z,0);
 
     const response=1-Math.exp(-Math.min(delta,.075)*11.5);
