@@ -55,6 +55,7 @@ assert.equal(sc.state.detailScroll,0);
 sc=advance(sc.state,'right',{page:'projects',selectedProject:projects[0].id});
 assert.deepEqual(sc.command,{kind:'project',id:projects[1].id});
 assert.equal(sc.state.projectIndex,1);
+assert.equal(advance(sc.state,'ok',{page:'projects',selectedProject:'remoteDoradoCommander'}).command,null);
 sc=advance(sc.state,'left',{page:'projects',selectedProject:projects[1].id});
 assert.deepEqual(sc.command,{kind:'project',id:projects[0].id});
 assert.equal(sc.state.detailScroll,0);
@@ -92,7 +93,7 @@ assert(model.includes('SCREEN_CENTER_Z')||model.includes('LCD_Z'));
 assert(retro.includes('camera.position.set(-3.24,.94,.66);'));
 assert(retro.includes('camera.lookAt(-3.24,-1.54,.45);'));
 assert(app.includes('isMobile={isMobile}'));
-console.log('PASS: 3D mobile controls, LCD alignment, menu focus, all 35 projects and back navigation');
+console.log('PASS: 3D mobile controls, LCD alignment, menu focus, all 39 projects and back navigation');
 
 const unicodeArrowGlyphs=['▲','▼','◀','▶','↶','≡'];
 for (const character of unicodeArrowGlyphs) {
@@ -103,3 +104,15 @@ assert(model.includes('ctx.rotate(turns[id])'));
 assert(retro.includes('const fov=isMobile?68:37;'));
 assert(retro.includes('!props.isMobile && <Monitor {...props}/>'));
 console.log('PASS: emoji-free vector arrow icons and phone camera padding');
+
+import {phoneProjectLinks} from '../src/lib/phonePainter.js';
+const tradeView={page:'projects',selectedProject:projects[2].id};
+let tradeFocus=initialPhoneFocus('projects');
+const links=phoneProjectLinks({...tradeView,focus:tradeFocus});
+assert.deepEqual(links.map(l=>l.url),[projects[2].curseforge,projects[2].link]);
+for(const [direction,url] of [['up',projects[2].curseforge],['down',projects[2].link]]){
+  tradeFocus=advance(tradeFocus,direction,tradeView).state;
+  assert.deepEqual(advance(tradeFocus,'ok',tradeView).command,{kind:'external',url});
+}
+assert.equal(phoneProjectLinks({...tradeView,focus:{mode:'menu'}}).length,0);
+console.log('PASS: Trade Cycling links on LCD and D-pad');

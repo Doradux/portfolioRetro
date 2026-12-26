@@ -5,17 +5,24 @@ import {KEY_LAYOUT} from '../src/lib/keyboardLayout.js';
 assert.equal(projects.length,39);
 assert.equal(new Set(projects.map(p=>p.id)).size,projects.length);
 assert.equal(new Set(projects.filter(p=>p.repo).map(p=>p.repo)).size,37,'Duplicate GitHub repository');
-for(const repo of ['remoteDoradoCommander','GottaRemoteMCP','ECO','NSMB']){
+const commander=projects.find(p=>p.repo==='remoteDoradoCommander');
+assert.equal(commander.visibility,'private');
+assert.equal(commander.label,'PRIVATE REPOSITORY');
+assert.equal(commander.link,null);
+assert.equal(commander.detail,commander.description);
+for(const repo of ['GottaRemoteMCP','ECO','NSMB']){
   const project=projects.find(p=>p.repo===repo);
   assert(project,'Missing recent repository: '+repo);
   assert.equal(project.visibility,'public');
   assert.equal(project.link,'https://github.com/Doradux/'+repo);
 }
 assert(projects.find(p=>p.repo==='NSMB').detail.includes('not yet playable'));
-assert.deepEqual(projects.slice(1,5).map(p=>p.repo),['remoteDoradoCommander','GottaRemoteMCP','ECO','NSMB']);
+assert.deepEqual(projects.slice(0,6).map(p=>p.id),['hpr','remoteDoradoCommander','Trade-Cycling-Trade-Search','GottaRemoteMCP','ECO','NSMB']);
+assert.equal(projects[2].curseforge,'https://www.curseforge.com/minecraft/mc-mods/trade-cycling-trade-search');
+assert.equal(projects[2].link,'https://github.com/Doradux/Trade-Cycling-Trade-Search');
 assert.equal(projects.filter(p=>p.repo).length,37);
-assert.equal(projects.filter(p=>p.visibility==='private').length,13);
-assert.equal(projects.filter(p=>p.visibility==='public').length,24);
+assert.equal(projects.filter(p=>p.visibility==='private').length,14);
+assert.equal(projects.filter(p=>p.visibility==='public').length,23);
 assert.equal(projects.filter(p=>['professional','local'].includes(p.visibility)).length,2);
 assert(!projects.some(p=>p.id.toLowerCase()==='hist'||p.repo?.toLowerCase()==='hist'));
 for(const [index,p] of projects.entries()){
@@ -119,3 +126,16 @@ assert(sceneSource.includes('MOUSE_INWARD_YAW,cableDynamics,dt'));
 assert(sceneSource.includes('makeMouseCableDynamics()'));
 assert(sceneSource.includes('const CABLE_SEGMENTS=40;'));
 console.log('PASS: mouse points inward; matching body, contact shadow and cord origin');
+
+import {mould} from '../src/lib/moulding.js';
+import {Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three';
+assert.equal(new Set(KEY_LAYOUT.map(k=>k.code)).size,KEY_LAYOUT.length);
+assert(key('NumpadAdd').scale[2]>1.8&&key('NumpadEnter').scale[2]>1.8);
+const border=new Mesh(mould([[0,4,3,.18],[.1,3.8,2.8,.15],[.06,3.5,2.5,.1]],7,true),new MeshBasicMaterial());
+const hit=x=>new Raycaster(new Vector3(x,0,1),new Vector3(0,0,-1)).intersectObject(border);
+assert.equal(hit(0).length,0,'bezel covers the screen');
+assert(hit(1.81).length>0,'missing inner return');
+assert(hit(1.97).length>0,'missing outer lip');
+border.geometry.dispose();
+border.material.dispose();
+console.log('PASS: unique keycaps and unobstructed moulded display aperture');

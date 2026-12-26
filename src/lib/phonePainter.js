@@ -5,6 +5,16 @@ export const PHONE_SCREEN_WIDTH=480;
 export const PHONE_SCREEN_HEIGHT=576;
 const W=PHONE_SCREEN_WIDTH,H=PHONE_SCREEN_HEIGHT;
 const ink='#122923',muted='#395a4c',accent='#a8dc9c',paper='#c4d8bc';
+// The LCD and its pointer hit test share the same button bounds.
+export function phoneProjectLinks({page,selectedProject,focus}){
+  if(page!=='projects'||focus.mode==='menu'||!selectedProject)return [];
+  const p=projects.find(item=>item.id===selectedProject);
+  if(!p?.curseforge)return [];
+  return [
+    {label:'CURSEFORGE',url:p.curseforge,x:22,y:466,w:225,h:69},
+    {label:'GITHUB',url:p.link,x:257,y:466,w:201,h:69}
+  ];
+}
 function rect(c,x,y,w,h,fill,r=0,stroke=null){
   c.beginPath();
   if(r)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
@@ -77,14 +87,27 @@ export function paintPhoneScreen(canvas,{page='home',selectedProject=null,focus}
     line(c,"HELLO, I'M",27,224,29);
     line(c,'MARCOS',26,307,64,ink,true);
     line(c,'DORADO',26,379,64,ink,true);
-    line(c,'FULL STACK DEV',28,428,23,muted,true);
+    line(c,'FULL STACK DEV',28,411,23,muted,true);
+    line(c,'Computer Engineering student at UNED',28,442,18,muted,true);
     rect(c,27,460,425,64,'#24463b',9);
     line(c,'OK  ›  EXPLORE',49,502,26,'#e3f2d8',true);
   } else if(page==='projects' && selectedProject) {
     const p=projects.find(v=>v.id===selectedProject);
     frame(c,'content','PROJECT',p?.number+' / '+p?.visibility?.toUpperCase());
-    line(c,p?.title||'PROJECT',23,215,35,ink,true);
+    const links=phoneProjectLinks({page,selectedProject,focus});
+    line(c,p?.title||'PROJECT',23,215,links.length?26:35,ink,true);
     rect(c,21,245,438,2,'#91ad9a');
+    if(links.length){
+      wrap(c,p.detail||p.description,24,280,432,26,6,19);
+      line(c,p.stack.join(' · '),24,442,14,muted,true);
+      links.forEach(({label,x,y,w,h},i)=>{
+        const selected=i===(focus.projectLink??0);
+        rect(c,x,y,w,h,selected?'#24463b':paper,4,ink);
+        line(c,label,x+(i===0?36:55),y+43,23,selected?'#effde6':ink,true,w-18);
+      });
+      line(c,'UP/DOWN SELECT    OK OPEN',26,565,17,muted,true);
+      return;
+    }
     const lines=descriptionLines(c,p?.detail||p?.description||'');
     const start=Math.min(focus.detailScroll,Math.max(0,lines.length-5));
     lines.slice(start,start+5).forEach((value,i)=>line(c,value,27,291+i*33,21,ink));
@@ -108,7 +131,7 @@ export function paintPhoneScreen(canvas,{page='home',selectedProject=null,focus}
     frame(c,'content','ABOUT ME','Who I am / Experience / Studies');
     if(focus.aboutIndex===0) {
       line(c,'FULL STACK DEVELOPER',24,217,26,ink,true);
-      wrap(c,'I build digital products from frontend to backend, combining creative design with practical engineering.',26,271,426,41,6,23);
+      wrap(c,'I study Computer Engineering at UNED while working as a full stack developer. I build both the frontend and backend of web applications.',26,271,426,41,6,23);
     } else if(focus.aboutIndex===1){
       line(c,'EXPERIENCE',24,217,26,ink,true);
       experiences.forEach((e,i)=>{

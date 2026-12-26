@@ -1,88 +1,116 @@
 import * as THREE from 'three';
 
-// The computer occupies x=[-2.2,2.2], z=[-1.07,.94].
-// The loose first section follows the mouse with inertia; the rest routes
-// behind the computer without ever passing through the case.
-const DEFAULT_POINTS=8;
 export const COMPUTER_CABLE_CLEARANCE={maxX:2.2,minZ:-1.07,maxZ:.95,safeX:2.38};
+const table=-1.641;
+const links=22;
+const stepLength=.218;
+const socketHeight=-1.5055;
+const plug=new THREE.Vector3(1.72,-1.596,-1.65);
+const vectors=()=>Array.from({length:links+1},()=>new THREE.Vector3());
 
-export function makeMouseCableCurve(){
-  return new THREE.CatmullRomCurve3(
-    Array.from({length:DEFAULT_POINTS},()=>new THREE.Vector3()),
-    false,'centripetal'
-  );
-}
-
-export function makeMouseCableDynamics(){
-  // Allocated just once: do not create new vectors every animation frame.
-  return {
-    initialized:false,
-    front:new THREE.Vector3(),frontVelocity:new THREE.Vector3(),
-    middle:new THREE.Vector3(),middleVelocity:new THREE.Vector3()
-  };
-}
-
-// Implicit damped spring: stable across variable frame times and free of
-// hard snaps when the player rapidly changes the mouse's direction.
-function followElastic(position,velocity,targetX,targetY,targetZ,omega,delta){
-  const dt=Math.min(.055,Math.max(.001,delta));
-  const decay=1+2*omega*dt;
-  const spring=omega*omega*dt*dt;
-  const denominator=1/(decay+spring);
-  for(let axis=0;axis<3;axis++){
-    const target=axis===0?targetX:axis===1?targetY:targetZ;
-    const previous=position.getComponent(axis);
-    const previousVelocity=velocity.getComponent(axis);
-    const updated=(decay*previous+dt*previousVelocity+spring*target)*denominator;
-    const v=(previousVelocity+omega*omega*dt*(target-previous))*denominator;
-    position.setComponent(axis,updated);
-    velocity.setComponent(axis,v);
+// The contact plane also applies between nodes of the interpolated cable.
+class DeskCurve extends THREE.CatmullRomCurve3 {
+  getPoint(t,target){
+    const p=super.getPoint(t,target);
+    p.y=Math.max(table,p.y);
+    return p;
   }
+}
+export function makeMouseCableCurve(){
+  return new DeskCurve(vectors(),false,'centripetal');
+}
+export function makeMouseCableDynamics(){
+  return {initialized:false,still:0,previous:vectors(),move:new THREE.Vector3(),start:new THREE.Vector3()};
+}
+
+function projectContacts(p){
+  p.y=Math.max(table,p.y);
+  // Keep the cable alongside the PC with clearance for the interpolated curve.
+  const corner=Math.max(0,p.z-1.08,-1.18-p.z);
+  if(corner<.23)p.x=Math.max(p.x,2.44-1.1*corner);
+  const x=p.x-3.81,z=p.z+.97; // lamp foot in the computer's local coordinates
+  const d=Math.hypot(x,z);
+  if(d<.583){
+    p.x=3.81+.583*(d?x/d:-1);
+    p.z=-.97+.583*z/(d||1);
+  }
+}
+
+// The first link is the flexible strain relief at the front of the mouse.
+// Both ends are kinematic. All the intermediate links keep their own history.
+function pin(nodes,x,z,yaw){
+  nodes[0].set(x,socketHeight,z);
+  const run=Math.sqrt(stepLength**2-.037**2);
+  nodes[1].set(x-run*Math.sin(yaw),socketHeight-.037,z-run*Math.cos(yaw));
+  nodes[links].copy(plug);
+}
+function constrain(nodes,move,iterations){
+  for(let pass=0;pass<iterations;pass++){
+    // The plastic sheath resists folding. Relax curvature, then project the
+    // distance constraints in alternating directions to avoid directional bias.
+    for(let i=1;i<links;i++){
+      const left=nodes[i-1],centre=nodes[i],right=nodes[i+1];
+      move.addVectors(left,right).addScaledVector(centre,-2);
+      const bend=i===1?.24:.042;
+      if(i>2)left.addScaledVector(move,-bend);
+      if(i>1)centre.addScaledVector(move,2*bend);
+      if(i<links-1)right.addScaledVector(move,-bend);
+    }
+    for(let k=1;k<links;k++){
+      const i=pass%2?k:links-k, a=nodes[i], b=nodes[i+1];
+      move.subVectors(b,a);
+      const distance=move.length();
+      if(distance<1e-8)continue;
+      move.multiplyScalar((distance-stepLength)/distance);
+      if(i!==1)a.addScaledVector(move,i===links-1?1:.5);
+      if(i!==links-1)b.addScaledVector(move,i===1?-1:-.5);
+    }
+    for(let i=2;i<links;i++)projectContacts(nodes[i]);
+  }
+}
+function layCable(nodes,state){
+  // Only used on mount. No spring or target curve pulls the cord back here.
+  const path=new THREE.CatmullRomCurve3([nodes[1],
+    new THREE.Vector3(nodes[1].x,table,nodes[1].z-.32),
+    new THREE.Vector3(2.84,table,.87),new THREE.Vector3(3.13,table,.33),
+    new THREE.Vector3(2.74,table,-.74),new THREE.Vector3(2.48,table,-1.39),plug]);
+  for(let i=2;i<links;i++)path.getPointAt((i-1)/(links-1),nodes[i]);
+  for(let i=0;i<24;i++)constrain(nodes,state.move,12);
+  for(let i=0;i<=links;i++)state.previous[i].copy(nodes[i]);
+  state.initialized=true;
 }
 
 export function updateMouseCableCurve(curve,mouseX,mouseZ,yaw,dynamics=null,delta=1/60){
-  const originX=mouseX-Math.sin(yaw)*.426;
-  const originZ=mouseZ-Math.cos(yaw)*.426;
+  const state=dynamics??makeMouseCableDynamics();
+  const x=mouseX-Math.sin(yaw)*.426,z=mouseZ-Math.cos(yaw)*.426;
+  const nodes=curve.points;
+  if(state.initialized&&nodes[0].x===x&&nodes[0].z===z){
+    state.still+=delta;
+    if(state.still>1.3)return curve;
+  }else state.still=0;
 
-  // The socket always follows the actual mouse, while both adjacent cable
-  // bends trail independently: a soft sleeve first, then a slower loose loop.
-  const frontX=Math.max(2.74,originX+.27);
-  const frontZ=originZ-.37;
-  const middleX=Math.max(2.78,mouseX+.12);
-  const middleZ=1.23+(mouseZ-2.50)*.17;
-
-  curve.points[0].set(originX,-1.487,originZ);
-  if(dynamics){
-    if(!dynamics.initialized){
-      dynamics.front.set(frontX,-1.570,frontZ);
-      dynamics.middle.set(middleX,-1.610,middleZ);
-      dynamics.frontVelocity.set(0,0,0);
-      dynamics.middleVelocity.set(0,0,0);
-      dynamics.initialized=true;
-    }else{
-      // 12.5 / 7.5 rad/s: mouse-end bends readily, free loop settles later.
-      followElastic(dynamics.front,dynamics.frontVelocity,
-        frontX,-1.570,frontZ,12.5,delta);
-      followElastic(dynamics.middle,dynamics.middleVelocity,
-        middleX,-1.610,middleZ,7.5,delta);
-    }
-    // No transient overshoot into the computer body.
-    dynamics.front.x=Math.max(2.68,dynamics.front.x);
-    dynamics.middle.x=Math.max(2.72,dynamics.middle.x);
-    curve.points[1].copy(dynamics.front);
-    curve.points[2].copy(dynamics.middle);
+  if(!state.initialized){
+    pin(nodes,x,z,yaw);
+    layCable(nodes,state);
   }else{
-    curve.points[1].set(frontX,-1.570,frontZ);
-    curve.points[2].set(middleX,-1.610,middleZ);
+    const {start,move,previous}=state;
+    start.copy(nodes[0]);
+    const time=THREE.MathUtils.clamp(delta,0,.066);
+    const steps=Math.max(1,Math.ceil(time*120),Math.ceil(Math.hypot(x-start.x,z-start.z)/.06));
+    const dt=time/steps;
+    for(let k=1;k<=steps;k++){
+      pin(nodes,THREE.MathUtils.lerp(start.x,x,k/steps),THREE.MathUtils.lerp(start.z,z,k/steps),yaw);
+      for(let i=2;i<links;i++){
+        const p=nodes[i];
+        const drag=p.y<=table+.002?19:5;
+        move.subVectors(p,previous[i]);
+        previous[i].copy(p);
+        p.addScaledVector(move,Math.exp(-drag*dt));
+        p.y-=13*dt*dt;
+      }
+      constrain(nodes,move,16);
+    }
   }
-
-  // The cable is supported on the tabletop and takes the long route along
-  // the computer's right-hand side rather than clipping the cabinet.
-  const flankX=Math.max(2.79,curve.points[2].x);
-  curve.points[3].set(flankX,-1.615,.30);
-  curve.points[4].set(flankX,-1.615,-.82);
-  curve.points[5].set(2.62,-1.612,-1.43);
-  curve.points[6].set(2.17,-1.605,-1.58);
-  curve.points[7].set(1.72,-1.595,-1.65);
+  curve.needsUpdate=true;
   return curve;
 }

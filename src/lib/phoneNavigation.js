@@ -11,7 +11,7 @@ export const PHONE_SKILLS=tech.map(t=>t.label);
 
 export function initialPhoneFocus(page='home') {
   return {mode:'content',menuIndex:Math.max(0,PHONE_SECTIONS.indexOf(page)),
-    projectIndex:0,detailScroll:0,skillIndex:0,contactIndex:0,aboutIndex:0};
+    projectIndex:0,projectLink:0,detailScroll:0,skillIndex:0,contactIndex:0,aboutIndex:0};
 }
 const clamp=(n,max)=>Math.max(0,Math.min(max,n));
 export function updatePhoneFocus(focus,action,view={}) {
@@ -42,18 +42,23 @@ export function updatePhoneFocus(focus,action,view={}) {
     }
   } else if(page==='projects') {
     if(detail) {
-      if(action==='up')state.detailScroll=clamp(state.detailScroll-1,24);
-      if(action==='down')state.detailScroll=clamp(state.detailScroll+1,24);
+      const project=projects.find(p=>p.id===view.selectedProject);
+      if(action==='up'||action==='down'){
+        const step=action==='up'?-1:1;
+        if(project?.curseforge)state.projectLink=clamp((state.projectLink??0)+step,1);
+        else state.detailScroll=clamp(state.detailScroll+step,24);
+      }
       if(action==='left'||action==='right') {
         const idx=projects.findIndex(p=>p.id===view.selectedProject);
         const next=clamp(idx+(action==='right'?1:-1),projects.length-1);
         state.projectIndex=next;
         state.detailScroll=0;
+        if(next!==idx)state.projectLink=0;
         if(next!==idx)command={kind:'project',id:projects[next].id};
       }
       if(action==='ok') {
-        const project=projects.find(p=>p.id===view.selectedProject);
-        if(project?.link)command={kind:'external',url:project.link};
+        const url=project?.curseforge&&!state.projectLink?project.curseforge:project?.link;
+        if(url)command={kind:'external',url};
       }
     } else {
       if(action==='up')state.projectIndex=clamp(state.projectIndex-1,projects.length-1);
@@ -62,6 +67,7 @@ export function updatePhoneFocus(focus,action,view={}) {
       if(action==='right')state.projectIndex=clamp(state.projectIndex+PHONE_ROWS_PER_PAGE,projects.length-1);
       if(action==='ok'){
         state.detailScroll=0;
+        state.projectLink=0;
         command={kind:'project',id:projects[state.projectIndex].id};
       }
     }

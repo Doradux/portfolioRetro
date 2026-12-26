@@ -16,9 +16,11 @@ function BrowserFallback({page,onNavigate}){
           {n.key} {n.label}
         </button>)}</nav>
       <div className="fallback-body">
-        {page==='home'&&<><span>WELCOME.EXE</span><h1>Marcos Dorado</h1><p>Full stack developer · Seville, Spain. I build digital products from frontend to backend.</p></>}
-        {page==='about'&&<><span>WHO_AM_I.TXT</span><h1>About me</h1><p>I am a full stack developer. I love solving real problems and turning ideas into products.</p>{experiences.map(e=><p key={e.company}><strong>{e.role} — {e.company}</strong><small>{e.description}</small></p>)}</>}
-        {page==='projects'&&<><span>DIRECTORY.PROJECTS</span><h1>My projects</h1>{projects.map(p=><p key={p.id}><strong>{p.title}</strong><small>{p.description}</small>{p.link&&<a href={p.link} target="_blank" rel="noreferrer">View repository ↗</a>}</p>)}</>}
+        {page==='home'&&<><span>WELCOME.EXE</span><h1>Marcos Dorado</h1><p>Full stack developer · Seville, Spain. I study Computer Engineering at UNED.</p></>}
+        {page==='about'&&<><span>WHO_AM_I.TXT</span><h1>About me</h1><p>I am a full stack developer and a Computer Engineering student at UNED. I love solving real problems and turning ideas into products.</p>{experiences.map(e=><p key={e.company}><strong>{e.role} — {e.company}</strong><small>{e.description}</small></p>)}</>}
+        {page==='projects'&&<><span>DIRECTORY.PROJECTS</span><h1>My projects</h1>{projects.map(p=><p key={p.id}><strong>{p.title}</strong><small>{p.description}</small>
+          {p.curseforge&&<a href={p.curseforge} target="_blank" rel="noreferrer">View on CurseForge</a>}{' '}
+          {p.link&&<a href={p.link} target="_blank" rel="noreferrer">View repository ↗</a>}</p>)}</>}
         {page==='skills'&&<><span>ENVIRONMENT.VARS</span><h1>Stack</h1>{tech.map(t=><p key={t.label}><strong>{t.label}</strong><small>{t.items.join(' · ')}</small></p>)}</>}
         {page==='contact'&&<><span>CONNECT.EXE</span><h1>Contact</h1><p>Shall we build something together?</p><a href={socials.email}>Send an email ↗</a><p><a href={socials.github} target="_blank" rel="noreferrer">GitHub ↗</a> · <a href={socials.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a></p></>}
       </div>
