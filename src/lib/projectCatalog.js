@@ -28,10 +28,10 @@ export const projects = [
     "title": "Remote Dorado Commander",
     "repo": "remoteDoradoCommander",
     "category": "REMOTE SYSTEMS / MCP",
-    "label": "PUBLIC REPOSITORY",
+    "label": "PRIVATE REPOSITORY",
     "year": "2026",
-    "description": "Self-hosted MCP relay to securely manage multiple computers remotely.",
-    "detail": "A Python-based remote computer platform with OAuth, outbound WebSocket agents, persistent command sessions and multi-device management. It can be deployed using Docker.",
+    "description": "Self-hosted remote MCP server for ChatGPT and AI assistants. Control multiple computers, manage persistent shells, execute commands, and access files securely without vendor call limits.",
+    "detail": "Self-hosted remote MCP server for ChatGPT and AI assistants. Control multiple computers, manage persistent shells, execute commands, and access files securely without vendor call limits.",
     "stack": [
       "Python",
       "FastAPI",
@@ -40,8 +40,8 @@ export const projects = [
       "WebSockets",
       "Docker"
     ],
-    "link": "https://github.com/Doradux/remoteDoradoCommander",
-    "visibility": "public",
+    "link": null,
+    "visibility": "private",
     "hue": "#9edbbb",
     "number": "02"
   },

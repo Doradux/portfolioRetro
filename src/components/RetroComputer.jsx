@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows } from '@react-three/drei';
 import RetroRoom from './RetroRoom.jsx';
 import MobilePhone from './MobilePhone.jsx';
 import Cabinet from './Cabinet.jsx';
@@ -277,7 +276,6 @@ function SceneContents(props){
       {!props.isMobile && <MouseAndShadow/>}
       <MobilePhone {...props}/>
     </group>
-    <ContactShadows key={props.isMobile?'phone':'pc'} position={[0,-1.655,0]} opacity={.17} scale={8} blur={1.8} far={2.3} frames={1} resolution={256} color="#18110d"/>
   </>;
 }
 function CameraMotion({zoom=0,reducedMotion=false,isMobile=false}){

@@ -29,7 +29,7 @@ The static production bundle is generated in `dist/`. Deploy it to a static host
 - Scroll to zoom; pinch to zoom on touch devices.
 - Physical mouse tracks the on-screen pointer within a fixed, desk-safe X/Z rectangle; it remains visible while the real OS cursor is never hidden or captured. Left/right clicking subtly depresses and tilts it, and its contact shadow follows.
 - Physical keyboard keys react to the corresponding `KeyboardEvent.code` while held, with animated key travel and a separate responsive spacebar. Multiple simultaneous keys and key releases are supported. Only active key matrices are updated for efficiency.
-- Static contact shadows are cached rather than recomputed every frame. Reduced shadow-map resolution improves smoothness.
+- Local contact shadows sit underneath the objects. A soft window spotlight casts shadows on the desk.
 - No artificial frame-rate limit. React Three Fiber renders using the browser's `requestAnimationFrame` loop, normally synchronized to the display refresh rate.
 - Reduced motion is supported via `prefers-reduced-motion`.
 
@@ -43,7 +43,7 @@ The traveling horizontal interference band uses **wrapped periodic UV distance**
 
 All interactive pages are inside the monitor, including Home, About, Projects, Stack and Contact.
 
-**Full project catalogue:** 39 entries: 37 linked GitHub owner repositories (24 public, 13 private), professional HPR work and the current CRT portfolio. The `hist` repository is intentionally excluded, and `portfolioRetro` is represented by the current portfolio entry. The list is a static snapshot stored in src/lib/projectCatalog.js; no GitHub credentials or private source code are included in the built application.
+**Full project catalogue:** 39 entries: 37 GitHub repositories (23 public, 14 private), professional HPR work and the current CRT portfolio. The `hist` repository is intentionally excluded, and `portfolioRetro` is represented by the current portfolio entry. The list is a static snapshot stored in src/lib/projectCatalog.js; no GitHub credentials or private source code are included in the built application.
 
 Recent additions include Remote Dorado Commander, GottaRemoteMCP, ECO and the unfinished NSMB Wii browser-port experiment. The newest additions appear near the top of the project directory.
 

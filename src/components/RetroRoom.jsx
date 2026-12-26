@@ -156,40 +156,29 @@ function RearWallWithOpening(){
 function WindowSunlight(){
   const target=useMemo(()=>{
     const point=new THREE.Object3D();
-    // Everything aims along the same window-to-desktop line. No unrelated
-    // shadow-casting lamp is present on the left wall.
-    point.position.set(-.30,-1.665,1.20);
+    point.position.set(-2.44,-1.665,1.04);
     return point;
   },[]);
   return <>
     <primitive object={target}/>
-    {/* Behind the monitor, just inside the real slatted window. */}
-    <directionalLight
-      position={[-4.22,3.10,-6.05]}
-      target={target}
-      intensity={.46}
-      color="#98c6ff"
-      castShadow
-      shadow-mapSize={[2048,2048]}
-      shadow-bias={-.00028}
-      shadow-normalBias={.025}
-      shadow-radius={3.8}
-      shadow-camera-left={-9}
-      shadow-camera-right={9}
-      shadow-camera-top={9}
-      shadow-camera-bottom={-9}
-      shadow-camera-near={.1}
-      shadow-camera-far={25}
-    />
+    {/* Start the shadow frustum inside the room. A directional light behind
+        the wall projected the rectangular edge of the wall across the desk. */}
     <spotLight
       position={[-4.22,3.10,-6.05]}
       target={target}
-      color="#bedaff"
-      intensity={9}
+      intensity={29}
+      color="#98c6ff"
       distance={17}
-      angle={.56}
-      penumbra={.78}
+      angle={.65}
+      penumbra={.96}
       decay={2}
+      castShadow
+      shadow-mapSize={[1024,1024]}
+      shadow-bias={-.0002}
+      shadow-normalBias={.014}
+      shadow-radius={4}
+      shadow-camera-near={1.95}
+      shadow-camera-far={16}
     />
   </>;
 }
