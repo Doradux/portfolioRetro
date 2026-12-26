@@ -35,9 +35,9 @@ The static production bundle is generated in `dist/`. Deploy it to a static host
 
 ## CRT effects
 
-The screen is painted on a Canvas 2D texture, mapped onto a subtly curved mesh and shaded by GLSL. Effects include barrel distortion, moving analog interference, chromatic aberration, scanlines, vignette and film grain.
+The screen is painted on a Canvas 2D texture, mapped onto a subtly curved mesh and shaded by GLSL. Effects include barrel distortion, a rolling refresh band, chromatic aberration, scanlines, vignette and film grain.
 
-The traveling horizontal interference band uses **wrapped periodic UV distance**, so it gradually leaves the upper edge while re-entering at the lower edge, with no hard jump at a phase reset.
+Only the refresh band displaces the picture. The grain and scanlines stay fixed to the glass, and reduced motion disables the sweep. The band uses **wrapped periodic UV distance**, so it gradually leaves the upper edge while re-entering at the lower edge, with no hard jump at a phase reset.
 
 ## Navigation
 
