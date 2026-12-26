@@ -17,7 +17,9 @@ for(const repo of ['GottaRemoteMCP','ECO','NSMB']){
   assert.equal(project.link,'https://github.com/Doradux/'+repo);
 }
 assert(projects.find(p=>p.repo==='NSMB').detail.includes('not yet playable'));
-assert.deepEqual(projects.slice(1,5).map(p=>p.repo),['remoteDoradoCommander','GottaRemoteMCP','ECO','NSMB']);
+assert.deepEqual(projects.slice(0,6).map(p=>p.id),['hpr','remoteDoradoCommander','Trade-Cycling-Trade-Search','GottaRemoteMCP','ECO','NSMB']);
+assert.equal(projects[2].curseforge,'https://www.curseforge.com/minecraft/mc-mods/trade-cycling-trade-search');
+assert.equal(projects[2].link,'https://github.com/Doradux/Trade-Cycling-Trade-Search');
 assert.equal(projects.filter(p=>p.repo).length,37);
 assert.equal(projects.filter(p=>p.visibility==='private').length,14);
 assert.equal(projects.filter(p=>p.visibility==='public').length,23);

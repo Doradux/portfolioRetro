@@ -104,3 +104,15 @@ assert(model.includes('ctx.rotate(turns[id])'));
 assert(retro.includes('const fov=isMobile?68:37;'));
 assert(retro.includes('!props.isMobile && <Monitor {...props}/>'));
 console.log('PASS: emoji-free vector arrow icons and phone camera padding');
+
+import {phoneProjectLinks} from '../src/lib/phonePainter.js';
+const tradeView={page:'projects',selectedProject:projects[2].id};
+let tradeFocus=initialPhoneFocus('projects');
+const links=phoneProjectLinks({...tradeView,focus:tradeFocus});
+assert.deepEqual(links.map(l=>l.url),[projects[2].curseforge,projects[2].link]);
+for(const [direction,url] of [['up',projects[2].curseforge],['down',projects[2].link]]){
+  tradeFocus=advance(tradeFocus,direction,tradeView).state;
+  assert.deepEqual(advance(tradeFocus,'ok',tradeView).command,{kind:'external',url});
+}
+assert.equal(phoneProjectLinks({...tradeView,focus:{mode:'menu'}}).length,0);
+console.log('PASS: Trade Cycling links on LCD and D-pad');

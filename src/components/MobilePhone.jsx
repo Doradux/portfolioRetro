@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import * as THREE from 'three';
 import {Body,Plastic,Slots,Decal,flat,Shadow} from './Parts.jsx';
 import {wordmark} from './Cabinet.jsx';
-import {paintPhoneScreen,PHONE_SCREEN_WIDTH,PHONE_SCREEN_HEIGHT} from '../lib/phonePainter.js';
+import {phoneProjectLinks,paintPhoneScreen,PHONE_SCREEN_WIDTH,PHONE_SCREEN_HEIGHT} from '../lib/phonePainter.js';
 import {initialPhoneFocus,updatePhoneFocus} from '../lib/phoneNavigation.js';
 import {playKeyboard} from '../lib/retroAudio.js';
 
@@ -128,6 +128,16 @@ export default function MobilePhone({isMobile=false,page='home',selectedProject=
     });
     return ()=>{active=false;};
   },[canvas,texture,page,selectedProject,focus]);
+  function tapLink(e){
+    if(!isMobile||!e.uv||e.button!==0)return;
+    const x=e.uv.x*PHONE_SCREEN_WIDTH,y=(1-e.uv.y)*PHONE_SCREEN_HEIGHT;
+    const link=phoneProjectLinks({page,selectedProject,focus}).find(b=>
+      x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+    if(link?.url?.startsWith('https://')){
+      e.stopPropagation();
+      window.open(link.url,'_blank','noopener,noreferrer');
+    }
+  }
   const activate=useCallback(action=>{
     if(!isMobile)return;
     const {state,command}=updatePhoneFocus(focusRef.current,action,{page,selectedProject});
@@ -166,7 +176,7 @@ export default function MobilePhone({isMobile=false,page='home',selectedProject=
     <Body sections={band} rotation={flat} color="#dcaa63"/>
     <Body sections={upper} rotation={flat} color="#305853" roughness={.395}/>
     <Body sections={rim} open rotation={flat} position={[0,0,LCD_Z]} color="#152522"/>
-    <mesh position={[0,.124,LCD_Z]} rotation={flat}>
+    <mesh position={[0,.124,LCD_Z]} rotation={flat} onClick={tapLink}>
       <planeGeometry args={[1.212,1.431]}/>
       <meshBasicMaterial map={texture} color="#bdd1b7" toneMapped={false} side={THREE.DoubleSide}/>
     </mesh>

@@ -46,6 +46,29 @@ export const projects = [
     "number": "02"
   },
   {
+    "id": "Trade-Cycling-Trade-Search",
+    "number": "03",
+    "title": "Trade Cycling: Trade Search",
+    "repo": "Trade-Cycling-Trade-Search",
+    "category": "MODDING / MINECRAFT",
+    "label": "PUBLIC REPOSITORY",
+    "year": "2026",
+    "description": "A Trade Cycling addon with a searchable, profession-aware villager trade catalogue, item previews, exact enchantment search and automatic offer cycling.",
+    "detail": "A Trade Cycling addon with a searchable, profession-aware villager trade catalogue, item previews, exact enchantment search and automatic offer cycling.",
+    "stack": [
+      "Java",
+      "Minecraft",
+      "Fabric",
+      "Forge",
+      "NeoForge",
+      "Quilt"
+    ],
+    "link": "https://github.com/Doradux/Trade-Cycling-Trade-Search",
+    "visibility": "public",
+    "hue": "#c4c3ee",
+    "curseforge": "https://www.curseforge.com/minecraft/mc-mods/trade-cycling-trade-search"
+  },
+  {
     "id": "GottaRemoteMCP",
     "title": "GottaRemoteMCP",
     "repo": "GottaRemoteMCP",
@@ -64,7 +87,7 @@ export const projects = [
     "link": "https://github.com/Doradux/GottaRemoteMCP",
     "visibility": "public",
     "hue": "#a5d4f0",
-    "number": "03"
+    "number": "04"
   },
   {
     "id": "ECO",
@@ -85,7 +108,7 @@ export const projects = [
     "link": "https://github.com/Doradux/ECO",
     "visibility": "public",
     "hue": "#e4b1d7",
-    "number": "04"
+    "number": "05"
   },
   {
     "id": "NSMB",
@@ -106,11 +129,11 @@ export const projects = [
     "link": "https://github.com/Doradux/NSMB",
     "visibility": "public",
     "hue": "#f4d08e",
-    "number": "05"
+    "number": "06"
   },
   {
     "id": "doradoTV",
-    "number": "06",
+    "number": "07",
     "title": "DoradoTV",
     "repo": "doradoTV",
     "category": "STREAMING / PRODUCT",
@@ -130,7 +153,7 @@ export const projects = [
   },
   {
     "id": "Albuvo",
-    "number": "07",
+    "number": "08",
     "title": "Albuvo",
     "repo": "Albuvo",
     "category": "FULL STACK / COLLABORATION",
@@ -151,7 +174,7 @@ export const projects = [
   },
   {
     "id": "DrawTheGame",
-    "number": "08",
+    "number": "09",
     "title": "DrawTheGame",
     "repo": "DrawTheGame",
     "category": "REALTIME / MULTIPLAYER",
@@ -171,7 +194,7 @@ export const projects = [
   },
   {
     "id": "Vulnerabilidades-ScanApp-ZAP-addon",
-    "number": "09",
+    "number": "10",
     "title": "AI Vulnerability Scanner",
     "repo": "Vulnerabilidades-ScanApp-ZAP-addon",
     "category": "SECURITY / AI",
@@ -190,7 +213,7 @@ export const projects = [
   },
   {
     "id": "Cex",
-    "number": "10",
+    "number": "11",
     "title": "Cex",
     "repo": "Cex",
     "category": "COMMUNITY / COMMUNICATION",
@@ -210,7 +233,7 @@ export const projects = [
   },
   {
     "id": "autochollo",
-    "number": "11",
+    "number": "12",
     "title": "Autochollo",
     "repo": "autochollo",
     "category": "AUTOMATION / E-COMMERCE",
@@ -228,7 +251,7 @@ export const projects = [
   },
   {
     "id": "BoMC",
-    "number": "12",
+    "number": "13",
     "title": "BoMC",
     "repo": "BoMC",
     "category": "WEB / EXPERIMENT",
@@ -245,7 +268,7 @@ export const projects = [
   },
   {
     "id": "brosgg",
-    "number": "13",
+    "number": "14",
     "title": "brosgg",
     "repo": "brosgg",
     "category": "FULL STACK / DEVOPS",
@@ -264,7 +287,7 @@ export const projects = [
   },
   {
     "id": "CalculadoraPropinasYConsumo-react-ts",
-    "number": "14",
+    "number": "15",
     "title": "Tip & Consumption Calculator",
     "repo": "CalculadoraPropinasYConsumo-react-ts",
     "category": "FRONTEND / REACT",
@@ -282,7 +305,7 @@ export const projects = [
   },
   {
     "id": "catalogoMunyeca",
-    "number": "15",
+    "number": "16",
     "title": "Catálogo Muñeca",
     "repo": "catalogoMunyeca",
     "category": "WEB / PHP",
@@ -301,7 +324,7 @@ export const projects = [
   },
   {
     "id": "ContadorCalorias-React-ts",
-    "number": "16",
+    "number": "17",
     "title": "Calorie Tracker",
     "repo": "ContadorCalorias-React-ts",
     "category": "FRONTEND / REACT",
@@ -319,7 +342,7 @@ export const projects = [
   },
   {
     "id": "CrudLaravelDAW",
-    "number": "17",
+    "number": "18",
     "title": "Laravel CRUD",
     "repo": "CrudLaravelDAW",
     "category": "BACKEND / ACADEMIC",
@@ -337,7 +360,7 @@ export const projects = [
   },
   {
     "id": "doradux.github.io",
-    "number": "18",
+    "number": "19",
     "title": "Early GitHub Pages",
     "repo": "doradux.github.io",
     "category": "WEB / PORTFOLIO",
@@ -356,7 +379,7 @@ export const projects = [
   },
   {
     "id": "EDPruebaGit",
-    "number": "19",
+    "number": "20",
     "title": "EDPruebaGit",
     "repo": "EDPruebaGit",
     "category": "JAVA / LEARNING",
@@ -374,7 +397,7 @@ export const projects = [
   },
   {
     "id": "FilmCy",
-    "number": "20",
+    "number": "21",
     "title": "FilmCy",
     "repo": "FilmCy",
     "category": "FRONTEND / DESIGN",
@@ -393,7 +416,7 @@ export const projects = [
   },
   {
     "id": "Forge-Course-1.20.1",
-    "number": "21",
+    "number": "22",
     "title": "Forge Course 1.20.1",
     "repo": "Forge-Course-1.20.1",
     "category": "MODDING / JAVA",
@@ -412,7 +435,7 @@ export const projects = [
   },
   {
     "id": "Forge-Course-1.20.X",
-    "number": "22",
+    "number": "23",
     "title": "Forge Course 1.20.X",
     "repo": "Forge-Course-1.20.X",
     "category": "MODDING / JAVA",
@@ -431,7 +454,7 @@ export const projects = [
   },
   {
     "id": "GuitarLa-react-carrito",
-    "number": "23",
+    "number": "24",
     "title": "GuitarLA Shopping Cart",
     "repo": "GuitarLa-react-carrito",
     "category": "FRONTEND / REACT",
@@ -450,7 +473,7 @@ export const projects = [
   },
   {
     "id": "guitarla-react-ts",
-    "number": "24",
+    "number": "25",
     "title": "GuitarLA TypeScript",
     "repo": "guitarla-react-ts",
     "category": "FRONTEND / REACT",
@@ -468,7 +491,7 @@ export const projects = [
   },
   {
     "id": "HackathonUtrera",
-    "number": "25",
+    "number": "26",
     "title": "Hackathon Utrera",
     "repo": "HackathonUtrera",
     "category": "WEB / HACKATHON",
@@ -487,7 +510,7 @@ export const projects = [
   },
   {
     "id": "IABD-Course",
-    "number": "26",
+    "number": "27",
     "title": "AI & Big Data Coursework",
     "repo": "IABD-Course",
     "category": "DATA / AI",
@@ -506,7 +529,7 @@ export const projects = [
   },
   {
     "id": "kbp",
-    "number": "27",
+    "number": "28",
     "title": "KBP",
     "repo": "kbp",
     "category": "OPERATIONS / FULL STACK",
@@ -525,7 +548,7 @@ export const projects = [
   },
   {
     "id": "media-dwld",
-    "number": "28",
+    "number": "29",
     "title": "Media DWLD",
     "repo": "media-dwld",
     "category": "WEB / MEDIA",
@@ -545,7 +568,7 @@ export const projects = [
   },
   {
     "id": "minecraft-server-status-discord-bot",
-    "number": "29",
+    "number": "30",
     "title": "Minecraft Server Status Bot",
     "repo": "minecraft-server-status-discord-bot",
     "category": "AUTOMATION / DISCORD",
@@ -563,7 +586,7 @@ export const projects = [
   },
   {
     "id": "OMWay",
-    "number": "30",
+    "number": "31",
     "title": "OMWay",
     "repo": "OMWay",
     "category": "REMOTE CONTROL / MOBILE",
@@ -582,7 +605,7 @@ export const projects = [
   },
   {
     "id": "portfolioweb",
-    "number": "31",
+    "number": "32",
     "title": "Portfolio Web",
     "repo": "portfolioweb",
     "category": "WEB / ASTRO",
@@ -601,7 +624,7 @@ export const projects = [
   },
   {
     "id": "prediccionBTCsimulacion",
-    "number": "32",
+    "number": "33",
     "title": "Bitcoin Prediction Simulation",
     "repo": "prediccionBTCsimulacion",
     "category": "DATA / MACHINE LEARNING",
@@ -620,7 +643,7 @@ export const projects = [
   },
   {
     "id": "RedisSweaty",
-    "number": "33",
+    "number": "34",
     "title": "Redis Sweaty",
     "repo": "RedisSweaty",
     "category": "BACKEND / DATA",
@@ -638,7 +661,7 @@ export const projects = [
   },
   {
     "id": "ServidorDAW",
-    "number": "34",
+    "number": "35",
     "title": "Servidor DAW",
     "repo": "ServidorDAW",
     "category": "SYSTEMS / LEARNING",
@@ -656,7 +679,7 @@ export const projects = [
   },
   {
     "id": "spring-kiosko",
-    "number": "35",
+    "number": "36",
     "title": "Spring Kiosko",
     "repo": "spring-kiosko",
     "category": "BACKEND / JAVA",
@@ -674,7 +697,7 @@ export const projects = [
   },
   {
     "id": "TALMpuzzle",
-    "number": "36",
+    "number": "37",
     "title": "TALM Puzzle",
     "repo": "TALMpuzzle",
     "category": "GAME / JAVASCRIPT",
@@ -690,25 +713,6 @@ export const projects = [
     "link": "https://github.com/Doradux/TALMpuzzle",
     "visibility": "public",
     "hue": "#e0c49c"
-  },
-  {
-    "id": "Trade-Cycling-Enchantment-Search",
-    "number": "37",
-    "title": "Trade Cycling: Enchantment Search",
-    "repo": "Trade-Cycling-Enchantment-Search",
-    "category": "MODDING / MINECRAFT",
-    "label": "PUBLIC REPOSITORY",
-    "year": "2026",
-    "description": "Minecraft addon that automatically finds desired villager enchantment trades.",
-    "detail": "Adds searchable vanilla and modded enchantments with automatic trade cycling and a live attempt counter.",
-    "stack": [
-      "Java",
-      "Minecraft",
-      "Forge"
-    ],
-    "link": "https://github.com/Doradux/Trade-Cycling-Enchantment-Search",
-    "visibility": "public",
-    "hue": "#c4c3ee"
   },
   {
     "id": "UdemyCPP",

@@ -69,3 +69,10 @@ assert.deepEqual(crtSampleUv(unwarped,false,3),unwarped);
 assert.equal(screenRegionAtUv([next],unwarped,1200,900,false,3),0);
 assert.equal(screenRegionAtUv([next],null,1200,900,true,3),-1);
 console.log('PASS: CRT shader-aligned hitboxes for PREV, NEXT and BACK across effects and scan times');
+const trade=drawScreen(canvas,'projects',projects[2].id,-1);
+const buttons=trade.filter(r=>r.action==='external');
+assert.deepEqual(buttons.map(b=>b.id),[projects[2].link,projects[2].curseforge]);
+for(const b of buttons){
+  const uv=rawUvForVisiblePixel(b.x+b.w/2,b.y+b.h/2,3);
+  assert.equal(trade[screenRegionAtUv(trade,uv,1200,900,true,3)].id,b.id);
+}

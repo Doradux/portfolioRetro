@@ -116,6 +116,7 @@ function drawProjects(ctx,regions,selected,projectPage=0,projectFilter='all'){
     mono(ctx,'TECH / '+p.stack.join(' / ').slice(0,69),341,696,15,C.muted);
     if(p.link){
       button(ctx,regions,'OPEN GITHUB REPO',317,745,322,62,'external','primary',p.link);
+      if(p.curseforge)button(ctx,regions,'VIEW ON CURSEFORGE',660,745,361,62,'external','secondary',p.curseforge);
     } else {
       rr(ctx,317,746,596,59,8,'#1b3835','#3b514d');
       mono(ctx,p.visibility==='private'?'PRIVATE REPOSITORY  ·  SOURCE NOT PUBLIC':
