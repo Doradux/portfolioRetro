@@ -64,12 +64,13 @@ function drawHome(ctx,regions){
   mono(ctx,'$ whoami',91,190,32,C.orange,700);
   pixelName(ctx,94,239);
   pixelComputer(ctx,764,211);
-  mono(ctx,'Full stack developer  /  Seville, Spain',92,604,31,C.text);
+  mono(ctx,'Full stack developer  /  Seville, Spain',92,590,31,C.text);
+  mono(ctx,'Computer Engineering student at UNED',92,641,28,C.lime);
   button(ctx,regions,'VIEW PROJECTS',92,685,303,76,'projects');
   button(ctx,regions,'ABOUT ME',421,685,240,76,'about','secondary');
 }
 function drawAbout(ctx,regions){
-  mainHeader(ctx,'02 / WHO_AM_I.TXT','Beyond code.','A developer by trade. A maker by nature.');
+  mainHeader(ctx,'02 / WHO_AM_I.TXT','Beyond code.','I work as a developer and study Computer Engineering at UNED.');
   rr(ctx,315,320,807,181,0,C.panel,'#395754');
   ctx.font='500 26px "DM Sans"';ctx.fillStyle=C.text;
   wrap(ctx,'I am Marcos, a full stack software developer. I enjoy turning real problems into useful digital products, from business applications to multimedia platforms, games and artificial intelligence tools.',342,365,747,36,5);

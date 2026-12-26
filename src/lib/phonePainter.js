@@ -87,7 +87,8 @@ export function paintPhoneScreen(canvas,{page='home',selectedProject=null,focus}
     line(c,"HELLO, I'M",27,224,29);
     line(c,'MARCOS',26,307,64,ink,true);
     line(c,'DORADO',26,379,64,ink,true);
-    line(c,'FULL STACK DEV',28,428,23,muted,true);
+    line(c,'FULL STACK DEV',28,411,23,muted,true);
+    line(c,'Computer Engineering student at UNED',28,442,18,muted,true);
     rect(c,27,460,425,64,'#24463b',9);
     line(c,'OK  ›  EXPLORE',49,502,26,'#e3f2d8',true);
   } else if(page==='projects' && selectedProject) {
@@ -130,7 +131,7 @@ export function paintPhoneScreen(canvas,{page='home',selectedProject=null,focus}
     frame(c,'content','ABOUT ME','Who I am / Experience / Studies');
     if(focus.aboutIndex===0) {
       line(c,'FULL STACK DEVELOPER',24,217,26,ink,true);
-      wrap(c,'I build digital products from frontend to backend, combining creative design with practical engineering.',26,271,426,41,6,23);
+      wrap(c,'I study Computer Engineering at UNED while working as a full stack developer. I build both the frontend and backend of web applications.',26,271,426,41,6,23);
     } else if(focus.aboutIndex===1){
       line(c,'EXPERIENCE',24,217,26,ink,true);
       experiences.forEach((e,i)=>{
